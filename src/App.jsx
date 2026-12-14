@@ -29,9 +29,12 @@ export default function App() {
   useEffect(() => { const i = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(i); }, []);
   useEffect(() => saveState(state), [state]);
 
+  // Compute the next state OUTSIDE React's updater so validation errors become toasts, not crashes.
+  const stateRef = useRef(state);
+  stateRef.current = state;
   const act = (fn, okMsg) => {
-    try { setState((s) => fn(s)); if (okMsg) setToast(okMsg); }
-    catch (e) { setToast('⚠ ' + e.message); }
+    try { const next = fn(stateRef.current); stateRef.current = next; setState(next); if (okMsg) setToast(okMsg); return true; }
+    catch (e) { setToast('⚠ ' + e.message); return false; }
   };
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 4000); return () => clearTimeout(t); }, [toast]);
 
@@ -115,7 +118,7 @@ export default function App() {
                     </div>
                     <div className="row">
                       <button onClick={() => act((s) => extendSession(s, session.id, 30, Date.now()), 'Extended 30 min')}>+30 min</button>
-                      <button onClick={() => { act((s) => endSession(s, session.id, Date.now())); setBillId(session.id); }}>End & Bill</button>
+                      <button onClick={() => { if (act((s) => endSession(s, session.id, Date.now()))) setBillId(session.id); }}>End & Bill</button>
                       <button className="ghost" onClick={() => confirm('Cancel this session? No bill will be made.') && act((s) => cancelSession(s, session.id, Date.now()), 'Session cancelled')}>Cancel</button>
                     </div>
                   </>
@@ -142,11 +145,10 @@ export default function App() {
           consoleId={startFor}
           onClose={() => setStartFor(null)}
           onStart={(input) => {
-            try {
-              setState((s) => startSession(s, input, Date.now()));
+            if (act((s) => startSession(s, input, Date.now()))) {
               setStartFor(null);
               requestNotifyPermission();
-            } catch (e) { setToast('⚠ ' + e.message); }
+            }
           }}
         />
       )}
