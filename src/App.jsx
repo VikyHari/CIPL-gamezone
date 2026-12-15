@@ -110,20 +110,27 @@ export default function App() {
                 <div className="cardhead"><b>{c.name}</b><span className="badge">{status.toUpperCase()}</span></div>
                 {session ? (
                   <>
-                    <div>{session.customer.name} · {session.customer.phone}</div>
-                    <div>{session.mode === 'multi' ? 'Multiplayer' : 'Single'} · {session.players} player(s) · {session.joysticks} joystick(s)</div>
-                    <div>{fmtTime(session.startedAt)} → {fmtTime(sessionEndsAt(session))} ({formatDuration(session.bookedMinutes)})</div>
-                    <div className="timer">
-                      {status === 'occupied' ? `⏱ ${mmss(remainingMs)} left` : `Over by ${overMinutes} min`}
+                    <div className="info">
+                      <div className="f"><span>Customer</span><b>{session.customer.name}</b><em>{session.customer.phone}</em></div>
+                      <div className="f"><span>Players</span><b>{session.players} · {session.mode === 'multi' ? 'Multi' : 'Single'}</b><em>{session.joysticks} joystick(s)</em></div>
+                      <div className="f"><span>Time</span><b>{fmtTime(session.startedAt)} → {fmtTime(sessionEndsAt(session))}</b><em>{formatDuration(session.bookedMinutes)}</em></div>
                     </div>
-                    <div className="row">
+                    <div className="timer">
+                      {status === 'occupied' ? `⏱ ${mmss(remainingMs)}` : `+${overMinutes} min`}
+                      <small>{status === 'occupied' ? 'remaining' : 'overtime'}</small>
+                    </div>
+                    <div className="row actions">
                       <button onClick={() => act((s) => extendSession(s, session.id, 30, Date.now()), 'Extended 30 min')}>+30 min</button>
-                      <button onClick={() => { if (act((s) => endSession(s, session.id, Date.now()))) setBillId(session.id); }}>End & Bill</button>
+                      <button className="primary" onClick={() => { if (act((s) => endSession(s, session.id, Date.now()))) setBillId(session.id); }}>End & Bill</button>
                       <button className="ghost" onClick={() => confirm('Cancel this session? No bill will be made.') && act((s) => cancelSession(s, session.id, Date.now()), 'Session cancelled')}>Cancel</button>
                     </div>
                   </>
                 ) : (
-                  <button className="primary" onClick={() => setStartFor(c.id)}>Start Session</button>
+                  <>
+                    <div className="info"><div className="f"><span>Status</span><b>Ready to play</b><em>{c.joysticks} joysticks</em></div></div>
+                    <div className="timer" />
+                    <div className="row actions"><button className="primary" onClick={() => setStartFor(c.id)}>Start Session</button></div>
+                  </>
                 )}
               </div>
             ))}
