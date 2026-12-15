@@ -9,6 +9,7 @@ import { overtimeAlert, requestNotifyPermission } from './notify.js';
 import { waLink, customerBillText, dailyReportText } from './whatsapp.js';
 import { StartForm } from './StartForm.jsx';
 import { SettingsPage } from './SettingsPage.jsx';
+import { ReportsPage } from './ReportsPage.jsx';
 
 const fmtTime = (ms) => new Date(ms).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
 const mmss = (ms) => {
@@ -70,9 +71,9 @@ export default function App() {
       <header>
         <h1>🎮 {state.settings.cafeName}</h1>
         <nav>
-          {['dashboard', 'sessions', 'endofday', 'settings'].map((t) => (
+          {['dashboard', 'sessions', 'reports', 'endofday', 'settings'].map((t) => (
             <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
-              {{ dashboard: 'Dashboard', sessions: 'Sessions', endofday: 'End of Day', settings: 'Settings' }[t]}
+              {{ dashboard: 'Dashboard', sessions: 'Sessions', reports: 'Reports', endofday: 'End of Day', settings: 'Settings' }[t]}
             </button>
           ))}
         </nav>
@@ -139,6 +140,8 @@ export default function App() {
       )}
 
       {tab === 'sessions' && <SessionsTable sessions={state.sessions} openBill={setBillId} />}
+
+      {tab === 'reports' && <ReportsPage state={state} cafe={state.settings.cafeName} />}
 
       {tab === 'endofday' && <EndOfDay state={state} today={today} report={report} />}
 
